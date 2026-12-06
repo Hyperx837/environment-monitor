@@ -1,13 +1,15 @@
 [project]
 name = "environment-monitor"
 version = "0.1.0"
-description = "Add your description here"
-readme = "README.md"
+description = "A seven-day satellite environmental monitoring simulation"
 authors = [
     { name = "Anupama Dissanayake", email = "anup.d4015@gmail.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "matplotlib>=3.8",
+    "numpy>=1.26",
+]
 
 [project.scripts]
 environment-monitor = "environment_monitor:main"
