@@ -1,12 +1,12 @@
 from dataclasses import dataclass
 
-from ..config import (
+from config import (
     MAX_HUMIDITY_PCT,
     MAX_TEMPERATURE_C,
     MIN_NDVI,
     MIN_SOIL_MOISTURE_PCT,
 )
-from .simulation import SimulationResult
+from simulation import SimulationResult
 
 
 @dataclass(frozen=True)

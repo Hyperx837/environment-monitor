@@ -1,6 +1,6 @@
-from ..analytics.environment import EnvironmentalConcern
-from ..analytics.ndvi import NDVIResult
-from ..analytics.simulation import (
+from environment_analysis import EnvironmentalConcern
+from ndvi import NDVIResult
+from simulation import (
     SimulationResult,
     compare_regions,
     summarize_metric,

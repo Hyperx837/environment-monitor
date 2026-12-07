@@ -14,3 +14,14 @@ class Satellite:
             f"{self.name} | {self.sensor_type} | {self.region} region | "
             f"{self.orbit} orbit at {self.altitude_km:.0f} km"
         )
+
+
+@dataclass(frozen=True)
+class WeatherSatellite(Satellite):
+    sensor_type: str = "weather"
+
+
+@dataclass(frozen=True)
+class EarthObservationSatellite(Satellite):
+    pixel_count: int = 64
+    sensor_type: str = "earth observation"

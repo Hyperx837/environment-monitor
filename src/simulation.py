@@ -3,9 +3,9 @@ from dataclasses import dataclass
 import numpy as np
 from numpy.typing import NDArray
 
-from ..config import PIXELS_PER_OBSERVATION, RANDOM_SEED, REGION_PROFILES, SIMULATION_DAYS
-from ..satellites import EarthObservationSatellite, Satellite, WeatherSatellite
-from .ndvi import NDVIResult, generate_ndvi
+from config import RANDOM_SEED, REGION_PROFILES, SIMULATION_DAYS
+from ndvi import NDVIResult, generate_ndvi
+from satellites import EarthObservationSatellite, Satellite, WeatherSatellite
 
 FloatArray = NDArray[np.float64]
 

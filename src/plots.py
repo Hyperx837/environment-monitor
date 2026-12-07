@@ -5,8 +5,8 @@ import numpy as np
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 
-from ..config import MIN_NDVI
-from ..analytics.simulation import SimulationResult
+from config import MIN_NDVI
+from simulation import SimulationResult
 
 
 def plot_simulation(result: SimulationResult, output_dir: Path) -> list[Path]:
@@ -41,9 +41,9 @@ def plot_simulation(result: SimulationResult, output_dir: Path) -> list[Path]:
                 marker="o",
                 label=region,
             )
-        _style_axis(axis, title, "Day", ylabel, result.days)
+        style_axis(axis, title, "Day", ylabel, result.days)
         axis.legend()
-        paths.append(_save_figure(figure, output_dir / filename))
+        paths.append(save_figure(figure, output_dir / filename))
 
     figure, axis = plt.subplots(figsize=(9, 5))
     for region, values in result.ndvi.items():
@@ -59,15 +59,15 @@ def plot_simulation(result: SimulationResult, output_dir: Path) -> list[Path]:
         linestyle="--",
         label=f"Vegetation alert threshold ({MIN_NDVI})",
     )
-    _style_axis(
+    style_axis(
         axis, "Daily mean NDVI by region", "Day", "Mean NDVI", result.days
     )
     axis.legend()
-    paths.append(_save_figure(figure, output_dir / "ndvi.png"))
+    paths.append(save_figure(figure, output_dir / "ndvi.png"))
     return paths
 
 
-def _style_axis(
+def style_axis(
     axis: Axes, title: str, xlabel: str, ylabel: str, days: np.ndarray
 ) -> None:
     axis.set_title(title)
@@ -77,7 +77,7 @@ def _style_axis(
     axis.grid(True, alpha=0.3)
 
 
-def _save_figure(figure: Figure, path: Path) -> Path:
+def save_figure(figure: Figure, path: Path) -> Path:
     figure.tight_layout()
     figure.savefig(path, dpi=150)
     plt.close(figure)

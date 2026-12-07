@@ -1,16 +1,16 @@
 import argparse
 from pathlib import Path
 
-from .analytics.environment import analyse_environment
-from .analytics.simulation import simulate
-from .config import PIXELS_PER_OBSERVATION, REGION_PROFILES, SIMULATION_DAYS
-from .reporting.console_report import print_report
-from .satellites import (
+from config import PIXELS_PER_OBSERVATION, REGION_PROFILES, SIMULATION_DAYS
+from console_report import print_report
+from environment_analysis import analyse_environment
+from plots import plot_simulation
+from satellites import (
     EarthObservationSatellite,
     Satellite,
     WeatherSatellite,
 )
-from .visualization.plots import plot_simulation
+from simulation import simulate
 
 
 # Group members (fill in all six names and EN numbers before submission):
@@ -20,7 +20,7 @@ from .visualization.plots import plot_simulation
 # 4. Name - EN number
 # 5. Name - EN number
 # 6. Name - EN number
-def _create_satellites() -> tuple[Satellite, ...]:
+def create_satellites() -> tuple[Satellite, ...]:
     satellites: list[WeatherSatellite | EarthObservationSatellite] = []
     for index, profile in enumerate(REGION_PROFILES, start=1):
         satellites.extend(
@@ -55,7 +55,7 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    result = simulate(_create_satellites(), days=SIMULATION_DAYS)
+    result = simulate(create_satellites(), days=SIMULATION_DAYS)
     concerns = analyse_environment(result)
     print_report(result, concerns)
     chart_paths = plot_simulation(result, args.output_dir)

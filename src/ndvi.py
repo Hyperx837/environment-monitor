@@ -3,7 +3,7 @@ from dataclasses import dataclass
 import numpy as np
 from numpy.typing import NDArray
 
-from ..config import NDVI_MODERATE_MAX, NDVI_SPARSE_MAX
+from config import NDVI_MODERATE_MAX, NDVI_SPARSE_MAX
 
 FloatArray = NDArray[np.float64]
 
