@@ -1,116 +1,117 @@
-from dataclasses import dataclass
-
 import numpy as np
 from numpy.typing import NDArray
 
-from config import RANDOM_SEED, REGION_PROFILES, SIMULATION_DAYS
-from ndvi import NDVIResult, generate_ndvi
-from satellites import EarthObservationSatellite, Satellite, WeatherSatellite
+from config import (
+    PIXELS_PER_OBSERVATION,
+    RANDOM_SEED,
+    REGION_PROFILES,
+    SIMULATION_DAYS,
+)
+from ndvi import NDVIResult
+from satellites import (
+    EarthObservationSatellite,
+    Satellite,
+    Satellites,
+    WeatherSatellite,
+)
 
 FloatArray = NDArray[np.float64]
 
 
-@dataclass(frozen=True)
 class WeatherSeries:
-    temperature_c: FloatArray
-    humidity_pct: FloatArray
-    soil_moisture_pct: FloatArray
+    def __init__(
+        self,
+        profile: dict[str, float],
+        days: int,
+    ) -> None:
+        if days < 1:
+            raise ValueError("The simulation must include at least one day.")
+
+        rng = np.random.default_rng(RANDOM_SEED + int(profile["mean_temp"] * 100))
+        self.temperature_c: FloatArray = rng.normal(
+            profile["mean_temp"],
+            profile["temperature_std"],
+            size=days,
+        )
+        self.humidity_pct: FloatArray = np.clip(
+            rng.normal(profile["mean_humidity"], 10.0, size=days), 0.0, 100.0
+        )
+        self.soil_moisture_pct: FloatArray = np.clip(
+            rng.normal(profile["mean_soil_moisture"], 9.0, size=days),
+            0.0,
+            100.0,
+        )
 
 
-@dataclass(frozen=True)
 class MetricSummary:
-    mean: float
-    standard_deviation: float
-    minimum: float
-    minimum_day: int
-    maximum: float
-    maximum_day: int
+    def __init__(self, values: FloatArray) -> None:
+        if values.size == 0:
+            raise ValueError("Cannot summarize an empty metric.")
+        self.mean = float(np.mean(values))
+        self.standard_deviation = float(np.std(values))
+        self.minimum = float(np.min(values))
+        self.minimum_day = int(np.argmin(values)) + 1
+        self.maximum = float(np.max(values))
+        self.maximum_day = int(np.argmax(values)) + 1
 
 
-@dataclass(frozen=True)
 class SimulationResult:
-    days: NDArray[np.int64]
-    satellites: tuple[Satellite, ...]
-    weather: dict[str, WeatherSeries]
-    ndvi: dict[str, NDVIResult]
-
-
-def summarize_metric(values: FloatArray) -> MetricSummary:
-    if values.size == 0:
-        raise ValueError("Cannot summarize an empty metric.")
-    return MetricSummary(
-        mean=float(np.mean(values)),
-        standard_deviation=float(np.std(values)),
-        minimum=float(np.min(values)),
-        minimum_day=int(np.argmin(values)) + 1,
-        maximum=float(np.max(values)),
-        maximum_day=int(np.argmax(values)) + 1,
-    )
+    def __init__(
+        self,
+        days: NDArray[np.int64],
+        satellites: tuple[Satellite, ...],
+        weather: dict[str, WeatherSeries],
+        ndvi: dict[str, NDVIResult],
+    ) -> None:
+        self.days = days
+        self.satellites = satellites
+        self.weather = weather
+        self.ndvi = ndvi
 
 
 def simulate(
-    satellites: tuple[Satellite, ...] | list[Satellite],
     days: int = SIMULATION_DAYS,
-    seed: int = RANDOM_SEED,
 ) -> SimulationResult:
     if days < 1:
         raise ValueError("The simulation must include at least one day.")
 
-    weather_satellites = [s for s in satellites if isinstance(s, WeatherSatellite)]
-    earth_satellites = [
-        s for s in satellites if isinstance(s, EarthObservationSatellite)
-    ]
-    if not weather_satellites or not earth_satellites:
-        raise ValueError(
-            "Simulation requires at least one weather and one earth-observation satellite."
+    satellites = Satellites()
+    for index, region in enumerate(REGION_PROFILES, start=1):
+        satellites.add(
+            WeatherSatellite(
+                name=f"Weather-{index}",
+                region=region,
+                orbit="polar",
+                altitude_km=705.0,
+            )
         )
-    weather_regions = [satellite.region for satellite in weather_satellites]
-    earth_regions = [satellite.region for satellite in earth_satellites]
-    if len(set(weather_regions)) != len(weather_regions):
-        raise ValueError("Only one weather satellite per region is supported.")
-    if len(set(earth_regions)) != len(earth_regions):
-        raise ValueError("Only one earth-observation satellite per region is supported.")
-    if set(weather_regions) != set(earth_regions):
-        raise ValueError(
-            "Each monitored region must have both satellite types."
+        satellites.add(
+            EarthObservationSatellite(
+                name=f"Earth-Observer-{index}",
+                region=region,
+                orbit="sun-synchronous",
+                altitude_km=600.0,
+                pixel_count=PIXELS_PER_OBSERVATION,
+            )
         )
 
-    profiles = {profile.name: profile for profile in REGION_PROFILES}
-    for satellite in (*weather_satellites, *earth_satellites):
-        if satellite.region not in profiles:
-            raise ValueError(f"No simulation profile exists for {satellite.region!r}.")
-
-    rng = np.random.default_rng(seed)
     weather: dict[str, WeatherSeries] = {}
     ndvi: dict[str, NDVIResult] = {}
 
-    for satellite in weather_satellites:
-        profile = profiles[satellite.region]
-        weather[satellite.region] = WeatherSeries(
-            temperature_c=rng.normal(
-                profile.mean_temperature_c,
-                profile.temperature_std_c,
-                size=days,
-            ),
-            humidity_pct=np.clip(
-                rng.normal(profile.mean_humidity_pct, 10.0, size=days), 0.0, 100.0
-            ),
-            soil_moisture_pct=np.clip(
-                rng.normal(profile.mean_soil_moisture_pct, 9.0, size=days),
-                0.0,
-                100.0,
-            ),
-        )
+    for satellite in satellites.weather_satellites:
+        profile = REGION_PROFILES[satellite.region]
+        weather[satellite.region] = WeatherSeries(profile, days)
 
-    for satellite in earth_satellites:
-        profile = profiles[satellite.region]
-        ndvi[satellite.region] = generate_ndvi(
-            rng, days, satellite.pixel_count, profile.mean_ndvi
+    rng = np.random.default_rng(RANDOM_SEED)
+    for satellite in satellites.earth_satellites:
+        profile = REGION_PROFILES[satellite.region]
+        ndvi[satellite.region] = NDVIResult(
+            rng, days, satellite.pixel_count, profile["mean_ndvi"]
         )
 
     return SimulationResult(
         days=np.arange(1, days + 1, dtype=np.int64),
-        satellites=tuple(satellites),
+        satellites=satellites.satellites,
         weather=weather,
         ndvi=ndvi,
     )

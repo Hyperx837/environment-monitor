@@ -1,13 +1,13 @@
 from environment_analysis import EnvironmentalConcern
 from ndvi import NDVIResult
 from simulation import (
+    MetricSummary,
     SimulationResult,
     compare_regions,
-    summarize_metric,
 )
 
 
-def print_report(
+def generate_report(
     result: SimulationResult, concerns: list[EnvironmentalConcern]
 ) -> None:
     print("=" * 72)
@@ -17,13 +17,13 @@ def print_report(
 
     print("\nSATELLITES")
     for satellite in result.satellites:
-        print(f"  - {satellite.describe()}")
+        satellite.describe()
 
     print("\nREGIONAL OBSERVATIONS")
     for region, weather in result.weather.items():
-        temperature = summarize_metric(weather.temperature_c)
-        humidity = summarize_metric(weather.humidity_pct)
-        soil = summarize_metric(weather.soil_moisture_pct)
+        temperature = MetricSummary(weather.temperature_c)
+        humidity = MetricSummary(weather.humidity_pct)
+        soil = MetricSummary(weather.soil_moisture_pct)
         vegetation: NDVIResult = result.ndvi[region]
         print(f"\n{region}")
         print(
@@ -40,7 +40,7 @@ def print_report(
             f"(range {soil.minimum:.1f}–{soil.maximum:.1f}%)"
         )
         print(
-            f"  Daily mean NDVI: "
+            "  Daily mean NDVI: "
             + ", ".join(f"{value:.2f}" for value in vegetation.daily_mean)
         )
         print(

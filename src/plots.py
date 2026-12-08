@@ -59,9 +59,7 @@ def plot_simulation(result: SimulationResult, output_dir: Path) -> list[Path]:
         linestyle="--",
         label=f"Vegetation alert threshold ({MIN_NDVI})",
     )
-    style_axis(
-        axis, "Daily mean NDVI by region", "Day", "Mean NDVI", result.days
-    )
+    style_axis(axis, "Daily mean NDVI by region", "Day", "Mean NDVI", result.days)
     axis.legend()
     paths.append(save_figure(figure, output_dir / "ndvi.png"))
     return paths

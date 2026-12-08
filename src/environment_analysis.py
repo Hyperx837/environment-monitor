@@ -1,5 +1,3 @@
-from dataclasses import dataclass
-
 from config import (
     MAX_HUMIDITY_PCT,
     MAX_TEMPERATURE_C,
@@ -9,17 +7,24 @@ from config import (
 from simulation import SimulationResult
 
 
-@dataclass(frozen=True)
 class EnvironmentalConcern:
-    region: str
-    metric: str
-    days: tuple[int, ...]
-    threshold: float
-    direction: str
+    def __init__(
+        self,
+        region: str,
+        metric: str,
+        days: tuple[int, ...],
+        threshold: float,
+        direction: str,
+    ) -> None:
+        self.region = region
+        self.metric = metric
+        self.days = days
+        self.threshold = threshold
+        self.direction = direction
 
     @property
     def description(self) -> str:
-        days = ", ".join(str(day) for day in self.days)
+        days = ", ".join(map(str, self.days))
         return (
             f"{self.region}: {self.metric} {self.direction} {self.threshold:g} "
             f"on day(s) {days}"
@@ -71,8 +76,6 @@ def analyse_environment(result: SimulationResult) -> list[EnvironmentalConcern]:
         )
         if low_ndvi_days:
             concerns.append(
-                EnvironmentalConcern(
-                    region, "NDVI", low_ndvi_days, MIN_NDVI, "below"
-                )
+                EnvironmentalConcern(region, "NDVI", low_ndvi_days, MIN_NDVI, "below")
             )
     return concerns
