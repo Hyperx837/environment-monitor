@@ -147,6 +147,30 @@ It compares those values with the thresholds in `src/config.py`. When a value
 crosses its threshold, the report lists the region, metric, and day. The report
 also includes regional summaries and vegetation classifications.
 
+## Program flow
+
+The diagram shows how the main program passes the simulation results to
+analysis, reporting, and chart generation:
+
+```mermaid
+flowchart TD
+    Main["main.py<br/>Starts the program"] --> Simulate["simulation.py<br/>simulate()"]
+    Config["config.py<br/>Settings, profiles, thresholds"] --> Simulate
+    Simulate --> Factory["satellites.py<br/>create_satellites()"]
+    Factory --> SatGroups["Weather and Earth-observation satellites"]
+    SatGroups --> Simulate
+    Simulate --> Result["data.py<br/>SimulationResult and NDVIResult"]
+    Simulate --> Weather["Generated weather measurements"]
+    Weather --> Result
+    Result --> Analysis["environment_analysis.py<br/>Find threshold alerts"]
+    Config --> Analysis
+    Result --> Report["report.py<br/>Print report"]
+    Analysis --> Report
+    Report --> Terminal["Terminal output"]
+    Result --> Plots["plots.py<br/>Create charts"]
+    Plots --> Files["PNG charts in outputs/"]
+```
+
 ## Project files
 
 All Python modules are directly inside `src/`:

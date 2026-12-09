@@ -1,7 +1,7 @@
 """Run the simulation, analysis, report, and chart generation."""
 
+from analysis import analyse_environment
 from config import OUTPUT_DIR, SIMULATION_DAYS
-from environment_analysis import analyse_environment
 from plots import plot_simulation
 from report import generate_report
 from simulation import simulate
