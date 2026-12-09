@@ -33,6 +33,21 @@ The program prints the report in the terminal and saves four PNG charts in the
 The simulation uses a fixed random seed, so running it with the same settings
 produces repeatable readings and charts.
 
+## Sample charts
+
+The `sample/` directory contains copies of the charts from a current run:
+
+![Daily temperature by region](sample/temperature.png)
+
+![Daily humidity by region](sample/humidity.png)
+
+![Daily soil moisture by region](sample/soil_moisture.png)
+
+![Daily mean NDVI by region](sample/ndvi.png)
+
+These are example outputs. Running the program saves a fresh set of charts to
+`outputs/`.
+
 ## What the simulation does
 
 For each configured region, the program creates one simulated weather satellite
