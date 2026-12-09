@@ -12,56 +12,22 @@ threshold alerts, and saves charts.
 
 - Python 3.12 or newer
 
-## Get the project
+## Sample Outputs
 
-### Download as a ZIP
+The `sample/` directory contains copies of the charts from a arbitrary run:
 
-1. Download the [latest source ZIP](https://github.com/Hyperx837/environment-monitor/archive/refs/heads/main.zip).
-2. Extract the downloaded ZIP using your file manager, or run:
-3. Open a terminal in the extracted `environment-monitor-main` folder.
+![Daily temperature by region](sample/temperature.png)
 
-### Clone with Git
+![Daily humidity by region](sample/humidity.png)
 
-If Git is installed, clone the repository and enter its folder:
+![Daily soil moisture by region](sample/soil_moisture.png)
 
-```bash
-git clone https://github.com/Hyperx837/environment-monitor.git
-cd environment-monitor
-```
+![Daily mean NDVI by region](sample/ndvi.png)
 
-## Run with Python
+These are example outputs. Running the program saves a fresh set of charts to
+`outputs/`.
 
-From the project directory (after downloading and extracting the ZIP or cloning
-the repository), install the project and its Python dependencies:
-
-```bash
-python -m pip install -e .
-python src/main.py
-```
-
-## Run with uv (optional)
-
-If you have [uv](https://docs.astral.sh/uv/) installed, you can use it instead:
-
-```bash
-uv sync
-uv run environment-monitor
-```
-
-The program prints the report in the terminal and saves four PNG charts in the
-`outputs/` directory:
-
-- `temperature.png`
-- `humidity.png`
-- `soil_moisture.png`
-- `ndvi.png`
-
-The simulation uses a fixed random seed, so running it with the same settings
-produces repeatable readings and charts.
-
-## Sample charts
-
-The `sample/` directory contains copies of the charts from a current run:
+Following is a sample console output.
 
 ```
 ========================================================================
@@ -125,16 +91,52 @@ Charts saved to ~/projects/environment-monitor/outputs:
   - ndvi.png
 ```
 
-![Daily temperature by region](sample/temperature.png)
+## Get the project
 
-![Daily humidity by region](sample/humidity.png)
+### Download as a ZIP
 
-![Daily soil moisture by region](sample/soil_moisture.png)
+1. Download the [latest source ZIP](https://github.com/Hyperx837/environment-monitor/archive/refs/heads/main.zip).
+2. Extract the downloaded ZIP using your file manager, or run:
+3. Open a terminal in the extracted `environment-monitor-main` folder.
 
-![Daily mean NDVI by region](sample/ndvi.png)
+### Clone with Git
 
-These are example outputs. Running the program saves a fresh set of charts to
-`outputs/`.
+If Git is installed, clone the repository and enter its folder:
+
+```bash
+git clone https://github.com/Hyperx837/environment-monitor.git
+cd environment-monitor
+```
+
+## Run with Python
+
+From the project directory (after downloading and extracting the ZIP or cloning
+the repository), install the project and its Python dependencies:
+
+```bash
+python -m pip install -e .
+python src/main.py
+```
+
+## Run with uv (optional)
+
+If you have [uv](https://docs.astral.sh/uv/) installed, you can use it instead:
+
+```bash
+uv sync
+uv run environment-monitor
+```
+
+The program prints the report in the terminal and saves four PNG charts in the
+`outputs/` directory:
+
+- `temperature.png`
+- `humidity.png`
+- `soil_moisture.png`
+- `ndvi.png`
+
+The simulation uses a fixed random seed, so running it with the same settings
+produces repeatable readings and charts.
 
 ## What the simulation does
 
