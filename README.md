@@ -12,9 +12,27 @@ threshold alerts, and saves charts.
 
 - Python 3.12 or newer
 
+## Get the project
+
+### Download as a ZIP
+
+1. Download the [latest source ZIP](https://github.com/Hyperx837/environment-monitor/archive/refs/heads/main.zip).
+2. Extract the downloaded ZIP using your file manager, or run:
+3. Open a terminal in the extracted `environment-monitor-main` folder.
+
+### Clone with Git
+
+If Git is installed, clone the repository and enter its folder:
+
+```bash
+git clone https://github.com/Hyperx837/environment-monitor.git
+cd environment-monitor
+```
+
 ## Run with Python
 
-From the project directory, install the project and its Python dependencies:
+From the project directory (after downloading and extracting the ZIP or cloning
+the repository), install the project and its Python dependencies:
 
 ```bash
 python -m pip install -e .
