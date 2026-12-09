@@ -5,7 +5,6 @@ from numpy.typing import NDArray
 
 from config import (
     HUMIDITY_STD,
-    SIMULATION_DAYS,
     SOIL_MOISTURE_STD,
     SatelliteConfig,
 )
@@ -21,9 +20,6 @@ class WeatherSeries:
         profile: dict[str, float],
         days: int,
     ) -> None:
-        if days < 1:
-            raise ValueError("The simulation must include at least one day.")
-
         rng = np.random.default_rng()
         self.temperature: FloatArray = rng.normal(
             profile["mean_temp"],
@@ -41,12 +37,7 @@ class WeatherSeries:
         )
 
 
-def simulate(
-    days: int = SIMULATION_DAYS,
-) -> SimulationResult:
-    if days < 1:
-        raise ValueError("The simulation must include at least one day.")
-
+def simulate(days: int) -> SimulationResult:
     satellites = create_satellites(config=SatelliteConfig)
 
     weather: dict[str, WeatherSeries] = {}

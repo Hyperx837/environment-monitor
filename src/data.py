@@ -1,5 +1,4 @@
-"""Result and summary classes used by simulation and reporting. They have their
-own file for the ease of extraction of data."""
+"""Result and summary classes (data containers) used by simulation and reporting"""
 
 from __future__ import annotations
 
@@ -25,9 +24,6 @@ class NDVIResult:
         pixels: int,
         mean_ndvi: float,
     ) -> None:
-        if days < 1 or pixels < 1:
-            raise ValueError("days and pixels must both be positive.")
-
         pixel_ndvi = np.clip(
             rng.normal(mean_ndvi, 0.14, size=(days, pixels)), -0.2, 0.9
         )
@@ -71,8 +67,6 @@ class SimulationResult:
 
 class MetricSummary:
     def __init__(self, values: NDArray[np.float64]) -> None:
-        if values.size == 0:
-            raise ValueError("Cannot summarize an empty metric.")
         self.mean = float(np.mean(values))
         self.standard_deviation = float(np.std(values))
         self.minimum = float(np.min(values))

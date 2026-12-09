@@ -11,11 +11,19 @@ threshold alerts, and saves charts.
 ## Requirements
 
 - Python 3.12 or newer
-- [uv](https://docs.astral.sh/uv/)
 
-## Run the program
+## Run with Python
 
-From the project directory:
+From the project directory, install the project and its Python dependencies:
+
+```bash
+python -m pip install -e .
+python src/main.py
+```
+
+## Run with uv (optional)
+
+If you have [uv](https://docs.astral.sh/uv/) installed, you can use it instead:
 
 ```bash
 uv sync
