@@ -1,81 +1,72 @@
+"""Create and save charts for the simulated environmental measurements."""
+
 from pathlib import Path
 
 import matplotlib.pyplot as plt
-import numpy as np
-from matplotlib.axes import Axes
-from matplotlib.figure import Figure
+from numpy.typing import NDArray
 
-from config import MIN_NDVI
-from simulation import SimulationResult
+from config import METRICS, MIN_NDVI, OUTPUT_DIR
+from data import SimulationResult
 
 
-def plot_simulation(result: SimulationResult, output_dir: Path) -> list[Path]:
-    output_dir.mkdir(parents=True, exist_ok=True)
-    charts = (
-        (
-            "temperature.png",
-            "Daily temperature by region",
-            "Temperature (°C)",
-            "temperature_c",
-        ),
-        (
-            "humidity.png",
-            "Daily humidity by region",
-            "Humidity (%)",
-            "humidity_pct",
-        ),
-        (
-            "soil_moisture.png",
-            "Daily soil moisture by region",
-            "Soil moisture (%)",
-            "soil_moisture_pct",
-        ),
-    )
+def plot_simulation(result: SimulationResult) -> list[Path]:
     paths: list[Path] = []
-    for filename, title, ylabel, attribute in charts:
-        figure, axis = plt.subplots(figsize=(9, 5))
-        for region, series in result.weather.items():
-            axis.plot(
+    for metric, unit in METRICS.items():
+        attribute = metric.replace(" ", "_")
+        series = {
+            region: getattr(weather, attribute)
+            for region, weather in result.weather.items()
+        }
+        paths.append(
+            plot_metric(
                 result.days,
-                getattr(series, attribute),
-                marker="o",
-                label=region,
+                series,
+                title=f"Daily {metric} by region",
+                ylabel=f"{metric.capitalize()} ({unit})",
+                filename=f"{attribute}.png",
             )
-        style_axis(axis, title, "Day", ylabel, result.days)
-        axis.legend()
-        paths.append(save_figure(figure, output_dir / filename))
-
-    figure, axis = plt.subplots(figsize=(9, 5))
-    for region, values in result.ndvi.items():
-        axis.plot(
-            result.days,
-            values.daily_mean,
-            marker="o",
-            label=region,
         )
-    axis.axhline(
-        MIN_NDVI,
-        color="red",
-        linestyle="--",
-        label=f"Vegetation alert threshold ({MIN_NDVI})",
+
+    ndvi = {region: values.daily_mean for region, values in result.ndvi.items()}
+    paths.append(
+        plot_metric(
+            result.days,
+            ndvi,
+            title="Daily mean NDVI by region",
+            ylabel="Mean NDVI",
+            filename="ndvi.png",
+            threshold=MIN_NDVI,
+        )
     )
-    style_axis(axis, "Daily mean NDVI by region", "Day", "Mean NDVI", result.days)
-    axis.legend()
-    paths.append(save_figure(figure, output_dir / "ndvi.png"))
     return paths
 
 
-def style_axis(
-    axis: Axes, title: str, xlabel: str, ylabel: str, days: np.ndarray
-) -> None:
+def plot_metric(
+    days: NDArray,
+    series: dict[str, NDArray],
+    title: str,
+    ylabel: str,
+    filename: str,
+    threshold: float | None = None,
+) -> Path:
+    figure, axis = plt.subplots(figsize=(9, 5))
+    for region, values in series.items():
+        axis.plot(days, values, marker="o", label=region)
+    if threshold is not None:
+        axis.axhline(
+            threshold,
+            color="red",
+            linestyle="--",
+            label=f"Vegetation alert threshold ({threshold})",
+        )
     axis.set_title(title)
-    axis.set_xlabel(xlabel)
+    axis.set_xlabel("Day")
     axis.set_ylabel(ylabel)
     axis.set_xticks(days)
     axis.grid(True, alpha=0.3)
+    axis.legend()
 
-
-def save_figure(figure: Figure, path: Path) -> Path:
+    path = OUTPUT_DIR / filename
     figure.tight_layout()
     figure.savefig(path, dpi=150)
     plt.close(figure)

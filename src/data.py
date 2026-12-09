@@ -1,7 +1,20 @@
+"""Result and summary classes used by simulation and reporting. They have their
+own file for the ease of extraction of data."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import numpy as np
 from numpy.typing import NDArray
 
 from config import NDVI_MODERATE_MAX, NDVI_SPARSE_MAX
+
+if TYPE_CHECKING:
+    from satellites import Satellite
+    from simulation import WeatherSeries
+
+FloatArray = NDArray[np.float64]
 
 
 class NDVIResult:
@@ -40,3 +53,29 @@ class NDVIResult:
             self.vegetation_status = "Moderate vegetation"
         else:
             self.vegetation_status = "Dense vegetation"
+
+
+class SimulationResult:
+    def __init__(
+        self,
+        days: NDArray[np.int64],
+        satellites: list[Satellite],
+        weather: dict[str, WeatherSeries],
+        ndvi: dict[str, NDVIResult],
+    ) -> None:
+        self.days = np.arange(1, days + 1, dtype=np.int64)
+        self.satellites = tuple(satellites)
+        self.weather = weather
+        self.ndvi = ndvi
+
+
+class MetricSummary:
+    def __init__(self, values: NDArray[np.float64]) -> None:
+        if values.size == 0:
+            raise ValueError("Cannot summarize an empty metric.")
+        self.mean = float(np.mean(values))
+        self.standard_deviation = float(np.std(values))
+        self.minimum = float(np.min(values))
+        self.minimum_day = int(np.argmin(values)) + 1
+        self.maximum = float(np.max(values))
+        self.maximum_day = int(np.argmax(values)) + 1

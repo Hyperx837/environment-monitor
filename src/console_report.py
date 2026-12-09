@@ -1,15 +1,10 @@
-from environment_analysis import EnvironmentalConcern
-from ndvi import NDVIResult
-from simulation import (
-    MetricSummary,
-    SimulationResult,
-    compare_regions,
-)
+"""Print simulation summaries and environmental alerts to the console."""
+
+from data import MetricSummary, NDVIResult, SimulationResult
+from simulation import compare_regions
 
 
-def generate_report(
-    result: SimulationResult, concerns: list[EnvironmentalConcern]
-) -> None:
+def generate_report(result: SimulationResult, concerns: list[tuple]) -> None:
     print("=" * 72)
     print("SATELLITE ENVIRONMENTAL MONITORING REPORT")
     print(f"Simulation period: {len(result.days)} days")
@@ -21,9 +16,9 @@ def generate_report(
 
     print("\nREGIONAL OBSERVATIONS")
     for region, weather in result.weather.items():
-        temperature = MetricSummary(weather.temperature_c)
-        humidity = MetricSummary(weather.humidity_pct)
-        soil = MetricSummary(weather.soil_moisture_pct)
+        temperature = MetricSummary(weather.temperature)
+        humidity = MetricSummary(weather.humidity)
+        soil = MetricSummary(weather.soil_moisture)
         vegetation: NDVIResult = result.ndvi[region]
         print(f"\n{region}")
         print(
@@ -51,16 +46,16 @@ def generate_report(
 
     print("\nENVIRONMENTAL CONCERNS")
     if concerns:
-        for concern in concerns:
-            print(f"  - {concern.description}")
+        for region, metric, days, threshold, direction in concerns:
+            print(f"  - {region}: {metric} {direction} {threshold:g} on days {days}")
     else:
         print("  No threshold alerts were detected.")
 
     print("\nREGIONAL SUMMARY")
     for region, metrics in compare_regions(result).items():
         print(
-            f"  {region}: {metrics['mean_temperature_c']:.1f}°C mean temperature, "
-            f"{metrics['mean_soil_moisture_pct']:.1f}% mean soil moisture, "
+            f"  {region}: {metrics['mean_temperature']:.1f}°C mean temperature, "
+            f"{metrics['mean_soil_moisture']:.1f}% mean soil moisture, "
             f"{metrics['mean_ndvi']:.2f} mean NDVI"
         )
     print("=" * 72)

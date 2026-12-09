@@ -23,9 +23,9 @@ package-dir = {"" = "src"}
 py-modules = [
     "config",
     "console_report",
+    "data",
     "environment_analysis",
     "main",
-    "ndvi",
     "plots",
     "satellites",
     "simulation",
