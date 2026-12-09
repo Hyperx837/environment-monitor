@@ -45,6 +45,68 @@ produces repeatable readings and charts.
 
 The `sample/` directory contains copies of the charts from a current run:
 
+```
+========================================================================
+SATELLITE ENVIRONMENTAL MONITORING REPORT
+Simulation period: 7 days
+========================================================================
+
+SATELLITES
+Weather-1 | weather | North region | polar orbit at 705 km
+Weather-2 | weather | Central region | polar orbit at 705 km
+Weather-3 | weather | South region | polar orbit at 705 km
+Earth-Observer-1 | earth observation | North region | sun-synchronous orbit at 600 km
+Earth-Observer-2 | earth observation | Central region | sun-synchronous orbit at 600 km
+Earth-Observer-3 | earth observation | South region | sun-synchronous orbit at 600 km
+
+REGIONAL OBSERVATIONS
+
+North
+  Temperature: mean 18.3°C (range 10.8–30.9°C; std dev 6.3°C)
+  Humidity:    mean 60.6% (range 44.9–76.3%)
+  Soil moisture: mean 35.2% (range 27.3–46.7%)
+  Daily mean NDVI: 0.37, 0.33, 0.34, 0.33, 0.36, 0.31, 0.33
+  NDVI overall: mean 0.34, min -0.03, max 0.71
+  Vegetation status: Moderate vegetation
+
+Central
+  Temperature: mean 28.9°C (range 22.0–37.1°C; std dev 5.4°C)
+  Humidity:    mean 70.0% (range 57.5–86.4%)
+  Soil moisture: mean 32.5% (range 19.6–44.7%)
+  Daily mean NDVI: 0.55, 0.54, 0.57, 0.56, 0.56, 0.52, 0.53
+  NDVI overall: mean 0.54, min 0.19, max 0.90
+  Vegetation status: Dense vegetation
+
+South
+  Temperature: mean 32.5°C (range 22.2–36.7°C; std dev 4.5°C)
+  Humidity:    mean 80.0% (range 67.6–97.9%)
+  Soil moisture: mean 21.0% (range 10.3–38.4%)
+  Daily mean NDVI: 0.18, 0.18, 0.18, 0.20, 0.16, 0.16, 0.15
+  NDVI overall: mean 0.17, min -0.20, max 0.52
+  Vegetation status: Sparse vegetation
+
+ENVIRONMENTAL CONCERNS
+  - Central: temperature above 35 on days (1,)
+  - Central: soil moisture below 20 on days (1,)
+  - Central: humidity above 85 on days (5,)
+  - South: temperature above 35 on days (1, 3)
+  - South: soil moisture below 20 on days (4, 6)
+  - South: humidity above 85 on days (3, 4)
+  - South: NDVI below 0.2 on days (1, 2, 3, 4, 5, 6, 7)
+
+REGIONAL SUMMARY
+  North: 18.3°C mean temperature, 35.2% mean soil moisture, 0.34 mean NDVI
+  Central: 28.9°C mean temperature, 32.5% mean soil moisture, 0.54 mean NDVI
+  South: 32.5°C mean temperature, 21.0% mean soil moisture, 0.17 mean NDVI
+========================================================================
+
+Charts saved to ~/projects/environment-monitor/outputs:
+  - temperature.png
+  - soil_moisture.png
+  - humidity.png
+  - ndvi.png
+```
+
 ![Daily temperature by region](sample/temperature.png)
 
 ![Daily humidity by region](sample/humidity.png)
