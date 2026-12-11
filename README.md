@@ -135,15 +135,14 @@ The program prints the report in the terminal and saves four PNG charts in the
 - `soil_moisture.png`
 - `ndvi.png`
 
-The simulation uses a fixed random seed, so running it with the same settings
-produces repeatable readings and charts.
-
 ## What the simulation does
 
 For each configured region, the program creates one simulated weather satellite
-and one simulated Earth-observation satellite. It generates daily temperature,
-humidity, and soil-moisture values, plus simulated pixel readings used to
-calculate NDVI (a vegetation index).
+and one simulated Earth-observation satellite. Each satellite generates and
+returns its own NumPy observation data: weather satellites measure temperature
+and humidity, while Earth-observation satellites produce reflectance, NDVI,
+land-surface temperature, and soil-moisture measurements. The simulation
+collects those per-satellite results for analysis and reporting.
 
 It compares those values with the thresholds in `src/config.py`. When a value
 crosses its threshold, the report lists the region, metric, and day. The report
@@ -156,15 +155,12 @@ analysis, reporting, and chart generation:
 
 ```mermaid
 flowchart TD
-    Main["main.py<br/>Starts the program"] --> Simulate["simulation.py<br/>simulate()"]
+    Main["main.py<br/>Starts the program"] --> Simulate["satellites.py<br/>simulate()"]
     Config["config.py<br/>Settings, profiles, thresholds"] --> Simulate
-    Simulate --> Factory["satellites.py<br/>create_satellites()"]
-    Factory --> SatGroups["Weather and Earth-observation satellites"]
-    SatGroups --> Simulate
-    Simulate --> Result["data.py<br/>SimulationResult and NDVIResult"]
-    Simulate --> Weather["Generated weather measurements"]
-    Weather --> Result
-    Result --> Analysis["environment_analysis.py<br/>Find threshold alerts"]
+    Simulate --> SatGroups["Create weather and Earth-observation satellites"]
+    SatGroups --> Measurements["Satellite methods generate measurements"]
+    Measurements --> Result["data.py<br/>Per-satellite observations and SimulationResult"]
+    Result --> Analysis["SimulationResult.analyse_environment()<br/>Find threshold alerts"]
     Config --> Analysis
     Result --> Report["report.py<br/>Print report"]
     Analysis --> Report
@@ -179,16 +175,16 @@ All Python modules are directly inside `src/`:
 
 - `main.py` runs the simulation, analysis, report, and chart creation.
 - `config.py` contains simulation settings, alert limits, and regional profiles.
-- `satellites.py` defines the satellite types and creates the satellite groups.
-- `simulation.py` generates weather data and combines results.
-- `data.py` contains classes for NDVI results, simulation results, and metric
-  summaries.
-- `environment_analysis.py` finds measurements that cross alert thresholds.
-- `console_report.py` prints the report.
+- `satellites.py` defines the satellite types, creates satellites, generates
+  their observations, and assembles the simulation result.
+- `data.py` contains per-satellite observation results, environmental analysis,
+  NDVI results, and metric summaries.
+- `analysis.py` provides a compatibility wrapper for environmental analysis.
+- `report.py` prints the report.
 - `plots.py` creates and saves the charts.
 
 ## Changing settings
 
-Edit `src/config.py` to change the simulation length, random seed, alert
-thresholds, satellite settings, or regional profiles. The chart output directory
-is also set there as `OUTPUT_DIR`.
+Edit `src/config.py` to change the simulation length, alert thresholds, or
+regional profiles. Satellite settings and the chart output directory are also
+defined there.

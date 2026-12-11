@@ -1,15 +1,14 @@
 """Run the simulation, analysis, report, and chart generation."""
 
-from analysis import analyse_environment
 from config import OUTPUT_DIR, SIMULATION_DAYS
 from plots import plot_simulation
 from report import generate_report
-from simulation import simulate
+from satellites import simulate
 
 
 def main() -> None:
     satellite_data = simulate(days=SIMULATION_DAYS)
-    concerns = analyse_environment(satellite_data)
+    concerns = satellite_data.analyse_environment()
     generate_report(satellite_data, concerns)
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     chart_paths = plot_simulation(satellite_data)

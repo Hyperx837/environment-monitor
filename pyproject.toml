@@ -22,11 +22,10 @@ build-backend = "setuptools.build_meta"
 package-dir = {"" = "src"}
 py-modules = [
     "config",
-    "console_report",
+    "analysis",
     "data",
-    "environment_analysis",
     "main",
     "plots",
+    "report",
     "satellites",
-    "simulation",
 ]
